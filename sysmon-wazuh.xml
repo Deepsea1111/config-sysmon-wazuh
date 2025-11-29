@@ -1,0 +1,249 @@
+<Sysmon schemaversion="4.90">
+  <HashAlgorithms>sha256</HashAlgorithms>
+  <CheckRevocation>false</CheckRevocation>
+
+  <EventFiltering>
+
+    <!-- EVENT ID 1: PROCESS CREATION -->
+    <RuleGroup name="" groupRelation="or">
+      <ProcessCreate onmatch="exclude">
+        <Image condition="is">C:\Windows\System32\svchost.exe</Image>
+      </ProcessCreate>
+
+      <ProcessCreate onmatch="exclude">
+        <Image condition="is">C:\Windows\System32\conhost.exe</Image>
+      </ProcessCreate>
+
+      <ProcessCreate onmatch="exclude">
+        <Image condition="is">C:\Windows\System32\wbem\WmiPrvSE.exe</Image>
+      </ProcessCreate>
+
+      <ProcessCreate onmatch="exclude">
+        <Image condition="is">C:\Windows\System32\SearchIndexer.exe</Image>
+      </ProcessCreate>
+
+      <ProcessCreate onmatch="exclude">
+        <Image condition="is">C:\Windows\System32\RuntimeBroker.exe</Image>
+      </ProcessCreate>
+
+      <ProcessCreate onmatch="exclude">
+        <ParentImage condition="is">C:\Windows\System32\services.exe</ParentImage>
+      </ProcessCreate>
+
+      <ProcessCreate onmatch="exclude">
+        <ParentImage condition="is">C:\Windows\System32\wininit.exe</ParentImage>
+      </ProcessCreate>
+    </RuleGroup>
+
+    <!-- EVENT ID 3: NETWORK CONNECTIONS -->
+    <RuleGroup name="" groupRelation="or">
+      <NetworkConnect onmatch="exclude">
+        <DestinationIp condition="is">127.0.0.1</DestinationIp>
+      </NetworkConnect>
+
+      <NetworkConnect onmatch="exclude">
+        <DestinationIp condition="is">::1</DestinationIp>
+      </NetworkConnect>
+
+      <NetworkConnect onmatch="exclude">
+        <Image condition="is">C:\Windows\System32\svchost.exe</Image>
+      </NetworkConnect>
+
+      <NetworkConnect onmatch="exclude">
+        <Image condition="end with">System</Image>
+      </NetworkConnect>
+
+      <NetworkConnect onmatch="exclude">
+        <DestinationPort condition="is">53</DestinationPort>
+      </NetworkConnect>
+    </RuleGroup>
+
+    <!-- EVENT ID 7: IMAGE/DLL LOAD -->
+    <RuleGroup name="" groupRelation="or">
+      <ImageLoad onmatch="exclude">
+        <ImageLoaded condition="begin with">C:\Windows\System32\</ImageLoaded>
+      </ImageLoad>
+
+      <ImageLoad onmatch="exclude">
+        <ImageLoaded condition="begin with">C:\Windows\SysWOW64\</ImageLoaded>
+      </ImageLoad>
+
+      <ImageLoad onmatch="exclude">
+        <ImageLoaded condition="begin with">C:\Program Files\</ImageLoaded>
+      </ImageLoad>
+
+      <ImageLoad onmatch="exclude">
+        <ImageLoaded condition="begin with">C:\Program Files (x86)\</ImageLoaded>
+      </ImageLoad>
+    </RuleGroup>
+
+    <!-- EVENT ID 8: CREATE REMOTE THREAD (Injection Detection) -->
+    <RuleGroup name="" groupRelation="or">
+      <CreateRemoteThread onmatch="include">
+        <!-- Alert on all remote thread creation (potential code injection) -->
+      </CreateRemoteThread>
+    </RuleGroup>
+
+    <!-- EVENT ID 10: PROCESS ACCESS (LSASS Credential Dumping) -->
+    <RuleGroup name="" groupRelation="or">
+      <ProcessAccess onmatch="include">
+        <!-- Detect potential credential dumping -->
+        <TargetImage condition="is">C:\Windows\System32\lsass.exe</TargetImage>
+      </ProcessAccess>
+    </RuleGroup>
+
+    <!-- EVENT ID 11: FILE CREATION -->
+    <RuleGroup name="" groupRelation="or">
+      <FileCreate onmatch="include">
+        <!-- Persistence Locations -->
+        <TargetFilename condition="contains">\Startup\</TargetFilename>
+        <TargetFilename condition="contains">\Start Menu\Programs\Startup\</TargetFilename>
+
+        <!-- Suspicious Temp/AppData Executables -->
+        <TargetFilename condition="contains all">\AppData\Roaming\;.exe</TargetFilename>
+        <TargetFilename condition="contains all">\AppData\Local\Temp\;.exe</TargetFilename>
+        <TargetFilename condition="contains all">\Users\Public\;.exe</TargetFilename>
+
+        <!-- Script Files in Suspicious Locations -->
+        <TargetFilename condition="contains all">\AppData\;.ps1</TargetFilename>
+        <TargetFilename condition="contains all">\AppData\;.vbs</TargetFilename>
+        <TargetFilename condition="contains all">\AppData\;.bat</TargetFilename>
+        <TargetFilename condition="contains all">\Temp\;.hta</TargetFilename>
+
+        <!-- Webshells -->
+        <TargetFilename condition="contains all">\inetpub\wwwroot\;.asp</TargetFilename>
+        <TargetFilename condition="contains all">\inetpub\wwwroot\;.aspx</TargetFilename>
+        <TargetFilename condition="contains all">\inetpub\wwwroot\;.php</TargetFilename>
+      </FileCreate>
+    </RuleGroup>
+
+    <!-- EVENT ID 12,13,14: REGISTRY EVENTS -->
+    <RuleGroup name="" groupRelation="or">
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\CurrentVersion\Run</TargetObject>
+      </RegistryEvent>
+
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\CurrentVersion\RunOnce</TargetObject>
+      </RegistryEvent>
+
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\CurrentVersion\RunServices</TargetObject>
+      </RegistryEvent>
+
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\CurrentVersion\RunServicesOnce</TargetObject>
+      </RegistryEvent>
+
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\services\</TargetObject>
+      </RegistryEvent>
+
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\Image File Execution Options\</TargetObject>
+      </RegistryEvent>
+
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\SYSTEM\CurrentControlSet\Control\Session Manager\SafeDllSearchMode</TargetObject>
+      </RegistryEvent>
+
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\Windows Defender\</TargetObject>
+      </RegistryEvent>
+
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\SYSTEM\CurrentControlSet\Control\Lsa</TargetObject>
+      </RegistryEvent>
+
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\Microsoft\Windows NT\CurrentVersion\Windows\AppInit_DLLs</TargetObject>
+      </RegistryEvent>
+    </RuleGroup>
+
+    <!-- EVENT ID 15: FILE STREAM CREATED (ADS - Alternate Data Streams) -->
+    <RuleGroup name="" groupRelation="or">
+      <FileCreateStreamHash onmatch="include">
+        <!-- Detect files with Zone.Identifier removed or suspicious ADS -->
+        <TargetFilename condition="end with">.exe</TargetFilename>
+        <TargetFilename condition="end with">.dll</TargetFilename>
+        <TargetFilename condition="end with">.ps1</TargetFilename>
+      </FileCreateStreamHash>
+    </RuleGroup>
+
+    <!-- EVENT ID 22: DNS QUERY -->
+    <RuleGroup name="" groupRelation="or">
+      <DnsQuery onmatch="exclude">
+        <QueryName condition="end with">.microsoft.com</QueryName>
+      </DnsQuery>
+
+      <DnsQuery onmatch="exclude">
+        <QueryName condition="end with">.windows.com</QueryName>
+      </DnsQuery>
+
+      <DnsQuery onmatch="exclude">
+        <QueryName condition="end with">.windowsupdate.com</QueryName>
+      </DnsQuery>
+
+      <DnsQuery onmatch="exclude">
+        <QueryName condition="end with">.bing.com</QueryName>
+      </DnsQuery>
+
+      <DnsQuery onmatch="exclude">
+        <QueryName condition="end with">.akamai.net</QueryName>
+      </DnsQuery>
+
+      <DnsQuery onmatch="exclude">
+        <QueryName condition="end with">.cloudfront.net</QueryName>
+      </DnsQuery>
+    </RuleGroup>
+
+    <!-- EVENT ID 23: FILE DELETE -->
+    <RuleGroup name="" groupRelation="or">
+      <FileDelete onmatch="include">
+        <!-- Track deletion of evidence/logs -->
+        <TargetFilename condition="contains">\Windows\System32\winevt\Logs\</TargetFilename>
+        <TargetFilename condition="contains">\AppData\Roaming\Microsoft\Windows\Recent\</TargetFilename>
+
+        <!-- Track ransomware indicators in suspicious locations only -->
+        <TargetFilename condition="contains all">\Users\Public\;.doc</TargetFilename>
+        <TargetFilename condition="contains all">\Users\Public\;.docx</TargetFilename>
+        <TargetFilename condition="contains all">\Users\Public\;.xls</TargetFilename>
+        <TargetFilename condition="contains all">\Users\Public\;.xlsx</TargetFilename>
+        <TargetFilename condition="contains all">\Users\Public\;.pdf</TargetFilename>
+      </FileDelete>
+    </RuleGroup>
+
+    <!-- EVENT ID 6: DRIVER LOAD -->
+    <RuleGroup name="" groupRelation="or">
+      <DriverLoad onmatch="include">
+        <!-- Include unsigned drivers -->
+        <Signed condition="is">false</Signed>
+      </DriverLoad>
+
+      <DriverLoad onmatch="include">
+        <!-- Include drivers from suspicious locations -->
+        <ImageLoaded condition="contains">\Temp\</ImageLoaded>
+      </DriverLoad>
+
+      <DriverLoad onmatch="include">
+        <ImageLoaded condition="contains">\AppData\</ImageLoaded>
+      </DriverLoad>
+
+      <DriverLoad onmatch="include">
+        <ImageLoaded condition="contains">\Users\Public\</ImageLoaded>
+      </DriverLoad>
+    </RuleGroup>
+
+    <!-- EVENT ID 17,18: PIPE EVENTS (Named Pipes for C2) -->
+    <RuleGroup name="" groupRelation="or">
+      <PipeEvent onmatch="include">
+        <!-- Detect common C2 named pipes -->
+        <PipeName condition="contains">MSSE-</PipeName>
+        <PipeName condition="contains">postex_</PipeName>
+        <PipeName condition="contains">status_</PipeName>
+        <PipeName condition="contains">msagent_</PipeName>
+      </PipeEvent>
+    </RuleGroup>
+
+  </EventFiltering>
+</Sysmon>
